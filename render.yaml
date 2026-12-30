@@ -1,0 +1,47 @@
+services:
+  - type: web
+    name: tiryaq
+    runtime: static
+    buildCommand: echo "Tiryaq static site - no build step"
+    staticPublishPath: .
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: public, max-age=3600
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache
+    routes:
+      - type: rewrite
+        source: /emergency
+        destination: /emergency.html
+      - type: rewrite
+        source: /results
+        destination: /results.html
+      - type: rewrite
+        source: /map
+        destination: /map.html
+      - type: rewrite
+        source: /bookings
+        destination: /bookings.html
+      - type: rewrite
+        source: /rabies
+        destination: /rabies.html
+      - type: rewrite
+        source: /facility
+        destination: /facility.html
+      - type: rewrite
+        source: /alerts
+        destination: /alerts.html
+      - type: rewrite
+        source: /coverage
+        destination: /coverage.html
+      - type: rewrite
+        source: /saved
+        destination: /saved.html
+      - type: rewrite
+        source: /how
+        destination: /how.html
+      - type: rewrite
+        source: /faq
+        destination: /faq.html

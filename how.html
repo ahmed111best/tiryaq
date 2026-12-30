@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كيف يعمل ترياق؟ — ترياق</title>
+<meta name="description" content="ترياق: رادار مخزون طوارئ حي — اعرف أين المصل أو اللقاح مؤكد المخزون الآن، ومتى كان آخر تأكيد، واحجز جرعة قبل ما تتحرك. نسخة عرض تجريبية.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2312d6b5' d='M12 2l7 3v6c0 5-3 8.6-7 11-4-2.4-7-6-7-11V5z'/%3E%3Cpath fill='%2306121b' d='M10.6 7h2.8v3.6H17v2.8h-3.6V17h-2.8v-3.6H7v-2.8h3.6z'/%3E%3C/svg%3E">
+</head>
+<body data-initial-page="how">
+
+<div class="demo-bar" role="alert">
+  <span class="demo-bar__icon" aria-hidden="true">⚠</span>
+  <p><strong>نسخة عرض تجريبية:</strong> كل بيانات المخزون والمنشآت هنا للعرض فقط وليست حقيقية.
+  في طارئ حقيقي اتصل بالإسعاف <a href="tel:123" class="demo-bar__call">123</a> أو توجّه لأقرب مستشفى فورًا، ولا تعتمد على بيانات هذا العرض.</p>
+</div>
+<div class="offline-bar" id="offlineBar" hidden>أنت غير متصل الآن — ترياق يعرض آخر بيانات محفوظة على جهازك. في الطوارئ اتصل بالإسعاف 123.</div>
+
+<header class="site-header">
+  <a class="brand" href="#/home" aria-label="ترياق — الرئيسية">
+    <span class="brand__mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.2 19 5v6c0 4.9-2.9 8.5-7 10.8C7.9 19.5 5 15.9 5 11V5z" fill="currentColor" opacity=".18"/><path d="M12 2.2 19 5v6c0 4.9-2.9 8.5-7 10.8C7.9 19.5 5 15.9 5 11V5z" stroke="currentColor" stroke-width="1.7"/><path d="M10.7 7.2h2.6v3.5h3.5v2.6h-3.5v3.5h-2.6v-3.5H7.2v-2.6h3.5z" fill="currentColor"/></svg>
+    </span>
+    <span class="brand__text"><strong>ترياق</strong><small>رادار مخزون الطوارئ</small></span>
+  </a>
+
+  <nav class="main-nav" aria-label="التنقل الرئيسي">
+    <a href="#/home" data-route="home">الرئيسية</a>
+    <a href="#/emergency" data-route="emergency">وضع الطوارئ</a>
+    <a href="#/results" data-route="results">النتائج والبدائل</a>
+    <a href="#/map" data-route="map">الخريطة</a>
+    <a href="#/bookings" data-route="bookings">حجوزاتي</a>
+    <a href="#/rabies" data-route="rabies">خط جرعات السعار</a>
+    <a href="#/facility" data-route="facility">لوحة المنشأة</a>
+    <a href="#/alerts" data-route="alerts">التنبيهات</a>
+    <a href="#/coverage" data-route="coverage">إحصاءات التغطية</a>
+    <a href="#/saved" data-route="saved">المحفوظة</a>
+    <a href="#/how" data-route="how">كيف يعمل</a>
+    <a href="#/faq" data-route="faq">الأسئلة</a>
+  </nav>
+
+  <div class="header-actions">
+    <button class="icon-btn" id="lowNetBtn" type="button" aria-pressed="false" title="وضع ضعف الشبكة — نسخة خفيفة سريعة">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18h2M8.5 18v-3M13 18v-6M17.5 18V7M21 4l-4 4"/></svg>
+      <span class="icon-btn__label">شبكة ضعيفة</span>
+    </button>
+    <button class="icon-btn" id="savedBtn" type="button" title="المنشآت المحفوظة">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3.5h12V21l-6-4.2L6 21z"/></svg>
+      <span class="badge" id="savedBadge" hidden>0</span>
+    </button>
+    <button class="icon-btn" id="bellBtn" type="button" title="إشعاراتي">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.6 3.2H4.4z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>
+      <span class="badge badge--red" id="bellBadge" hidden>0</span>
+    </button>
+    <button class="icon-btn" id="themeBtn" type="button" title="الوضع الداكن / الفاتح" aria-label="تبديل الوضع الداكن والفاتح">
+      <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg>
+      <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+    </button>
+    <a class="btn btn--danger btn--sm header-cta" href="#/emergency">طوارئ الآن</a>
+    <button class="icon-btn burger" id="burgerBtn" type="button" aria-label="القائمة" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+<nav class="mobile-nav" id="mobileNav" hidden aria-label="قائمة الجوال">
+  <a href="#/home" data-route="home">الرئيسية</a>
+  <a href="#/emergency" data-route="emergency">وضع الطوارئ</a>
+  <a href="#/results" data-route="results">النتائج والبدائل</a>
+  <a href="#/map" data-route="map">الخريطة</a>
+  <a href="#/bookings" data-route="bookings">حجوزاتي</a>
+  <a href="#/rabies" data-route="rabies">خط جرعات السعار</a>
+  <a href="#/facility" data-route="facility">لوحة المنشأة</a>
+  <a href="#/alerts" data-route="alerts">التنبيهات</a>
+  <a href="#/coverage" data-route="coverage">إحصاءات التغطية</a>
+  <a href="#/saved" data-route="saved">المحفوظة</a>
+  <a href="#/how" data-route="how">كيف يعمل</a>
+  <a href="#/faq" data-route="faq">الأسئلة</a>
+</nav>
+
+<main id="top">
+
+  <!-- ===== Hero ===== -->
+  <div class="page" data-page="home">
+  <section class="hero">
+    <div class="hero__copy">
+      <span class="eyebrow"><span class="pulse-dot"></span> رادار مخزون حي — عرض تجريبي</span>
+      <h1>المصل موجود؟<br><span class="grad-text">اعرف قبل ما تتحرك.</span></h1>
+      <p class="hero__lead">في الطوارئ، المشكلة ليست أقرب مستشفى — المشكلة أن تصل وتكتشف أن المصل خلص.
+      «ترياق» يرتّب المنشآت حسب <strong>المخزون المؤكد الآن</strong>، و<strong>متى كان آخر تأكيد</strong>، و<strong>زمن الوصول</strong>،
+      ويتيح حجز جرعة برقم مرجعي قبل أن تتحرك الأسرة.</p>
+      <div class="hero__actions">
+        <a class="btn btn--danger btn--lg" href="#/emergency">افتح وضع الطوارئ</a>
+        <a class="btn btn--ghost btn--lg" href="#/how">كيف يعمل الترتيب؟</a>
+      </div>
+      <div class="search-box">
+        <label class="sr-only" for="globalSearch">ابحث عن حالة أو مدينة أو منشأة</label>
+        <input id="globalSearch" type="search" autocomplete="off" placeholder="ابحث: لدغة ثعبان، القاهرة، مركز سموم…">
+        <div class="search-suggest" id="searchSuggest" hidden></div>
+      </div>
+      <ul class="hero__stats" id="heroStats"></ul>
+    </div>
+
+    <div class="radar" aria-hidden="true">
+      <div class="radar__rings"></div>
+      <div class="radar__sweep"></div>
+      <span class="radar__blip" style="--x:68%;--y:30%"></span>
+      <span class="radar__blip radar__blip--amber" style="--x:30%;--y:58%"></span>
+      <span class="radar__blip" style="--x:76%;--y:66%"></span>
+      <span class="radar__blip radar__blip--red" style="--x:22%;--y:26%"></span>
+      <div class="radar__core">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.2 19 5v6c0 4.9-2.9 8.5-7 10.8C7.9 19.5 5 15.9 5 11V5z" stroke="currentColor" stroke-width="1.6"/><path d="M10.7 7.2h2.6v3.5h3.5v2.6h-3.5v3.5h-2.6v-3.5H7.2v-2.6h3.5z" fill="currentColor"/></svg>
+      </div>
+      <div class="radar__chip radar__chip--a"><strong id="radarChipA">—</strong><small>جرعة مؤكدة في الشبكة</small></div>
+      <div class="radar__chip radar__chip--b"><strong id="radarChipB">—</strong><small>من البيانات حديثة التأكيد</small></div>
+    </div>
+  </section>
+
+<section class="section portal" aria-label="صفحات ترياق">
+<div class="section__head"><h2><span class="section__kicker">كل ترياق في مكان واحد</span>اختر صفحتك — كل صفحة لها رابط مباشر</h2><p>وقت الطوارئ ابدأ من وضع الطوارئ، ووقت التخطيط راجع الخريطة والتغطية والتنبيهات. روابط الصفحات قابلة للمشاركة والحفظ.</p></div>
+<div class="portal-grid"><a class="portal-card" href="#/emergency"><strong>وضع الطوارئ</strong><span>اختر الحالة والمدينة في ثلاث خطوات</span><em>افتح الصفحة ←</em></a><a class="portal-card" href="#/results"><strong>النتائج والبدائل</strong><span>الأفضل ومسار أ/ب/ج وبدائل المدن</span><em>افتح الصفحة ←</em></a><a class="portal-card" href="#/map"><strong>الخريطة الحية</strong><span>نقاط ملونة حسب المخزون والحداثة</span><em>افتح الصفحة ←</em></a><a class="portal-card" href="#/bookings"><strong>حجز جرعة / حجوزاتي</strong><span>أرقام مرجعية وعدّاد احتفاظ وإلغاء</span><em>افتح الصفحة ←</em></a><a class="portal-card" href="#/rabies"><strong>خط جرعات السعار</strong><span>أيام 0/3/7/14/28 وتذكير بالجرعات</span><em>افتح الصفحة ←</em></a><a class="portal-card" href="#/facility"><strong>لوحة المنشأة</strong><span>تأكيد مخزون وبلاغ نقص وصلاحية</span><em>افتح الصفحة ←</em></a><a class="portal-card" href="#/alerts"><strong>التنبيهات</strong><span>نقص وبيانات قديمة وإشعاراتك</span><em>افتح الصفحة ←</em></a><a class="portal-card" href="#/coverage"><strong>إحصاءات التغطية</strong><span>فجوات المدن ولوحة النقص</span><em>افتح الصفحة ←</em></a><a class="portal-card" href="#/saved"><strong>المحفوظة</strong><span>منشآتك القريبة ومخزونها الحالي</span><em>افتح الصفحة ←</em></a><a class="portal-card" href="#/how"><strong>كيف يعمل؟</strong><span>أوزان الثقة والترتيب ومن يدفع</span><em>افتح الصفحة ←</em></a><a class="portal-card" href="#/faq"><strong>الأسئلة الشائعة</strong><span>حدود النسخة التجريبية بوضوح</span><em>افتح الصفحة ←</em></a></div></section>
+</div>
+<div class="page" data-page="emergency" hidden>
+  <!-- ===== Emergency ===== -->
+  <section class="section" id="emergency">
+    <div class="section__head">
+      <h2><span class="section__kicker">وضع الطوارئ</span>اختر الحالة والمدينة — والباقي علينا</h2>
+      <p>ثلاث خطوات فقط وقت الخطر. الترتيب يراعي المخزون المؤكد وحداثة التأكيد وزمن الوصول، ويعرض البديل التالي قبل أن تتحرك.</p>
+    </div>
+
+    <div class="emergency-card">
+      <div class="step-label"><span>1</span> ما الحالة؟</div>
+      <div class="case-grid" id="caseGrid" role="radiogroup" aria-label="اختيار الحالة"></div>
+      <p class="case-hint" id="caseHint"></p>
+
+      <div class="emergency-row">
+        <div class="field">
+          <label for="citySelect"><span class="step-num">2</span> المدينة</label>
+          <select id="citySelect"></select>
+        </div>
+        <div class="field">
+          <label for="elapsedSelect">منذ متى حدثت الإصابة؟</label>
+          <select id="elapsedSelect">
+            <option value="now">الآن — أقل من 30 دقيقة</option>
+            <option value="hour">منذ ساعة تقريبًا</option>
+            <option value="hours">منذ عدة ساعات</option>
+            <option value="day">منذ يوم أو أكثر</option>
+          </select>
+        </div>
+        <button class="btn btn--danger btn--lg emergency-go" id="searchBtn" type="button">
+          <span class="step-num step-num--light">3</span> ابحث عن أسرع مخزون مؤكد
+        </button>
+      </div>
+      <p class="urgency-note" id="urgencyNote"></p>
+    </div>
+
+    <div class="page-next"><a class="btn btn--danger btn--lg" href="#/results">اعرض النتائج والبدائل ←</a><a class="btn btn--ghost" href="#/map">أو شوفها على الخريطة</a></div>
+  </section>
+</div>
+<div class="page" data-page="results" hidden>
+  <section class="section" id="resultsSection">
+<div class="page-head"><nav class="crumbs" aria-label="مسار التنقل"><a href="#/home">ترياق</a><span aria-hidden="true">‹</span><strong>النتائج والبدائل</strong></nav><h2><span class="section__kicker">النتائج والبدائل</span>أسرع مخزون موثوق — وخطة بديلة جاهزة</h2><p>الأفضل أولًا، ثم مسار بدائل أ/ب/ج، ثم بقية المنشآت وبدائل المدن الأخرى. غيّر الحالة والمدينة من صفحة الطوارئ أو شارك رابط هذه الصفحة.</p></div>
+    <div class="context-bar" id="resultsContext"></div>
+    <div class="results-toolbar" id="resultsToolbar">
+      <div class="results-title">
+        <h3 id="resultsTitle">النتائج</h3>
+        <span class="live-tag"><span class="pulse-dot"></span> تحديث تلقائي كل دقيقة</span>
+      </div>
+      <div class="toolbar-controls">
+        <label class="check"><input type="checkbox" id="onlyInStock" checked> المتوفر فقط</label>
+        <label class="check"><input type="checkbox" id="onlyFresh"> تأكيد حديث (≤ ساعة)</label>
+        <select id="typeFilter" aria-label="نوع المنشأة">
+          <option value="all">كل أنواع المنشآت</option>
+        </select>
+        <select id="sortSelect" aria-label="طريقة الترتيب">
+          <option value="smart">الترتيب الأذكى</option>
+          <option value="fastest">الأسرع وصولًا</option>
+          <option value="stock">الأكثر مخزونًا</option>
+          <option value="freshest">الأحدث تأكيدًا</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="bestWrap"></div>
+    <div id="pathWrap"></div>
+    <div class="results-grid" id="resultsGrid"></div>
+    <div id="fallbackWrap"></div>
+
+    <div class="page-next"><a class="btn btn--primary" href="#/bookings">حجوزاتي</a><a class="btn btn--ghost" href="#/rabies">خط جرعات السعار</a><a class="btn btn--ghost" href="#/alerts">التنبيهات</a></div>
+  </section>
+</div>
+<div class="page" data-page="rabies" hidden>
+  <section class="section" id="rabiesSection">
+<div class="page-head"><nav class="crumbs" aria-label="مسار التنقل"><a href="#/home">ترياق</a><span aria-hidden="true">‹</span><strong>خط جرعات السعار</strong></nav><h2><span class="section__kicker">خط جرعات السعار</span>خمس جرعات — ولا جرعة تضيع</h2><p>جدول إرشادي قياسي بأيام 0، 3، 7، 14، 28 مع تذكير محلي. الطبيب المعالج وحده يحدد الجدول النهائي حسب الحالة، وبيانات هذه النسخة تجريبية.</p></div>
+    <div class="guide-grid"><article class="how-card"><h3>قبل أول جرعة</h3><p class="muted">اغسل الجرح جيدًا بالماء والصابون وتوجه فورًا للتقييم الطبي. لا تنتظر ظهور أعراض.</p></article><article class="how-card"><h3>بين الجرعات</h3><p class="muted">احتفظ ببطاقة التطعيم، وسجّل تاريخ كل جرعة، وارجع لنفس المنشأة إن أمكن أو أخبر المنشأة الجديدة بجدولك.</p></article><article class="how-card"><h3>لو فات موعد</h3><p class="muted">تواصل مع المنشأة أو الطبيب في نفس اليوم لاستكمال الجدول بدل البدء من الصفر من تلقاء نفسك.</p></article></div>
+    <div class="rabies-box" id="rabiesBox">
+      <div class="rabies-box__head">
+        <h3>خط جرعات السعار — لا تضيّع جرعة</h3>
+        <p>الجدول القياسي خمس جرعات في أيام 0، 3، 7، 14، 28. إرشادي فقط — الطبيب المعالج هو من يحدد الجدول النهائي حسب حالتك.</p>
+      </div>
+      <div class="rabies-controls">
+        <label for="rabiesStart">تاريخ أول جرعة</label>
+        <input type="date" id="rabiesStart">
+        <button class="btn btn--primary" id="rabiesRemindBtn" type="button">فعّل تذكير الجرعات</button>
+      </div>
+      <ol class="rabies-timeline" id="rabiesTimeline"></ol>
+    </div>
+    <div class="page-next"><a class="btn btn--danger" href="#/results">ابحث عن لقاح السعار</a><a class="btn btn--ghost" href="#/alerts">إشعاراتي والتذكيرات</a></div>
+  </section>
+</div>
+<div class="page" data-page="map" hidden>
+  <!-- ===== Map ===== -->
+  <section class="section" id="mapSection">
+    <div class="section__head">
+      <h2><span class="section__kicker">الخريطة الحية</span>أين المخزون حولك؟</h2>
+      <p>خريطة مرسومة للعرض توضح منشآت المدينة المختارة وحالة مخزون الحالة الحالية. اضغط أي نقطة لعرض تفاصيل المنشأة.</p>
+    </div>
+    <div class="map-layout">
+      <div class="map-box" id="mapBox">
+        <svg class="map-art" viewBox="0 0 800 520" preserveAspectRatio="none" aria-hidden="true">
+          <path class="map-river" d="M-20 430 C160 380 240 470 420 420 S700 330 830 380 L830 540 L-20 540 Z"/>
+          <g class="map-roads">
+            <path d="M0 120 H800"/><path d="M0 260 H800"/><path d="M0 390 H800"/>
+            <path d="M140 0 V520"/><path d="M330 0 V520"/><path d="M520 0 V520"/><path d="M680 0 V520"/>
+            <path d="M0 40 C260 160 520 90 800 210"/><path d="M60 520 C220 330 560 300 760 90"/>
+          </g>
+          <g class="map-blocks">
+            <rect x="160" y="140" width="140" height="95" rx="10"/><rect x="355" y="30" width="140" height="70" rx="10"/>
+            <rect x="545" y="140" width="110" height="95" rx="10"/><rect x="160" y="285" width="140" height="80" rx="10"/>
+            <rect x="545" y="285" width="110" height="80" rx="10"/><rect x="355" y="285" width="140" height="80" rx="10"/>
+          </g>
+        </svg>
+        <span class="map-you" title="موقعك التقريبي في العرض"><i></i>أنت هنا (تقريبي)</span>
+        <div id="mapPins"></div>
+        <div class="map-legend">
+          <span><i class="dot dot--ok"></i> مخزون مؤكد حديث</span>
+          <span><i class="dot dot--warn"></i> منخفض أو تأكيد قديم</span>
+          <span><i class="dot dot--zero"></i> نفد المخزون</span>
+          <span><i class="dot dot--none"></i> لا يوفّر هذه الحالة</span>
+        </div>
+      </div>
+      <aside class="map-detail" id="mapDetail">
+        <h3>تفاصيل المنشأة</h3>
+        <p class="muted">اختر نقطة على الخريطة لعرض المخزون وآخر تأكيد وخيارات الاتصال والحجز.</p>
+      </aside>
+    </div>
+  </section>
+
+</div>
+<div class="page" data-page="alerts" hidden>
+  <!-- ===== Alerts ===== -->
+  <section class="section" id="alertsSection">
+    <div class="section__head">
+      <h2><span class="section__kicker">التنبيهات</span>نقص وصلاحية وبيانات قديمة — قبل أن تصبح أزمة</h2>
+      <p>تنبيهات مولّدة تلقائيًا من بيانات الشبكة التجريبية، بجانب إشعاراتك الشخصية من الحجز والحفظ والتذكير.</p>
+    </div>
+    <div class="alerts-layout">
+      <div class="panel">
+        <h3>تنبيهات الشبكة <span class="count-pill" id="alertsCount">0</span></h3>
+        <div class="alerts-list" id="alertsList"></div>
+      </div>
+      <div class="panel">
+        <h3>إشعاراتي <span class="count-pill" id="myNotifCount">0</span></h3>
+        <div class="alerts-list" id="myNotifList"></div>
+        <button class="btn btn--ghost btn--sm" id="clearNotifBtn" type="button">مسح إشعاراتي</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+<div class="page" data-page="facility" hidden>
+  <!-- ===== Facility panel ===== -->
+  <section class="section" id="facilityPanel">
+    <div class="section__head">
+      <h2><span class="section__kicker">لوحة المنشأة</span>تحديث المخزون بضغطة واحدة</h2>
+      <p>هكذا تحدّث المستشفيات والصيدليات مخزونها في التشغيل الحقيقي. جرّب هنا: أي تعديل ينعكس فورًا على النتائج والخريطة والتنبيهات والإحصاءات.</p>
+    </div>
+    <div class="panel facility-panel">
+      <div class="facility-panel__top">
+        <div class="field">
+          <label for="panelFacilitySelect">المنشأة (وضع تجريبي — بدون تسجيل دخول)</label>
+          <select id="panelFacilitySelect"></select>
+        </div>
+        <div class="facility-panel__meta" id="panelMeta"></div>
+      </div>
+      <div class="panel-items" id="panelItems"></div>
+      <p class="muted small">زر «تأكيد الآن» يجدّد وقت التأكيد فيرتفع مؤشرا الحداثة والثقة. «بلاغ نقص» و«بلاغ قرب انتهاء» ينشئان تنبيهًا في الشبكة فورًا.</p>
+    </div>
+  </section>
+
+</div>
+<div class="page" data-page="coverage" hidden>
+  <!-- ===== Stats ===== -->
+  <section class="section" id="statsSection">
+    <div class="section__head">
+      <h2><span class="section__kicker">إحصاءات التغطية</span>أين الشبكة قوية؟ وأين الفجوات؟</h2>
+      <p>رؤية لحظية للجهات الصحية وشركات التوزيع: حداثة البيانات، مخزون كل حالة، والمدن ضعيفة التغطية.</p>
+    </div>
+    <div class="stats-cards" id="statsCards"></div>
+    <div class="stats-layout">
+      <div class="panel">
+        <h3>المخزون الكلي حسب الحالة</h3>
+        <div id="caseChart"></div>
+      </div>
+      <div class="panel">
+        <h3>حداثة البيانات حسب المدينة</h3>
+        <div id="cityChart"></div>
+      </div>
+      <div class="panel">
+        <h3>لوحة النقص</h3>
+        <div id="shortageBoard"></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+<div class="page" data-page="how" hidden>
+  <!-- ===== How ===== -->
+  <section class="section" id="howSection">
+    <div class="section__head">
+      <h2><span class="section__kicker">كيف نرتّب؟</span>شفافية كاملة — لا صندوق أسود وقت الخطر</h2>
+      <p>كل نتيجة تشرح سبب ترتيبها. هذه هي الأوزان المستخدمة في هذا العرض التجريبي.</p>
+    </div>
+    <div class="how-grid">
+      <article class="how-card">
+        <h3>مؤشر الثقة</h3>
+        <div class="weight"><span>حداثة آخر تأكيد</span><div class="weight__bar"><i style="width:45%"></i></div><b>45%</b></div>
+        <div class="weight"><span>كمية المخزون</span><div class="weight__bar"><i style="width:25%"></i></div><b>25%</b></div>
+        <div class="weight"><span>بعد انتهاء الصلاحية</span><div class="weight__bar"><i style="width:15%"></i></div><b>15%</b></div>
+        <div class="weight"><span>توثيق المنشأة</span><div class="weight__bar"><i style="width:15%"></i></div><b>15%</b></div>
+        <p class="muted">بيانات قديمة لا تُقدَّم كحقيقة: كل رقم مخزون مربوط بوقت آخر تأكيد، والتأكيد الأقدم من 3 ساعات يظهر بتحذير واضح.</p>
+      </article>
+      <article class="how-card">
+        <h3>الترتيب الذكي</h3>
+        <div class="weight"><span>مؤشر الثقة</span><div class="weight__bar"><i style="width:43%"></i></div><b>43%</b></div>
+        <div class="weight"><span>زمن الوصول</span><div class="weight__bar"><i style="width:42%"></i></div><b>42%</b></div>
+        <div class="weight"><span>كمية المخزون</span><div class="weight__bar"><i style="width:15%"></i></div><b>15%</b></div>
+        <p class="muted">المخزون الصفر بوابة إقصاء: لا يتصدر النتائج أبدًا مهما كان قريبًا. ولو خلصت مدينتك، نعرض بدائل من مدن أخرى فورًا.</p>
+      </article>
+      <article class="how-card">
+        <h3>من يدفع؟ ليس المريض</h3>
+        <ul class="tick-list">
+          <li>البحث والحجز الأساسي مجاني للناس وقت الطوارئ — دائمًا.</li>
+          <li>اشتراكات المستشفيات والصيدليات ومراكز السموم.</li>
+          <li>لوحات مخزون وتنبيهات لشركات التوزيع الدوائي.</li>
+          <li>تقارير نقص وصلاحية للجهات الصحية والتأمين.</li>
+        </ul>
+        <p class="muted">الربح من المؤسسات التي تستفيد من الرؤية اللحظية، لا من أسرة في لحظة خطر.</p>
+      </article>
+    </div>
+  </section>
+
+</div>
+<div class="page" data-page="faq" hidden>
+  <!-- ===== FAQ ===== -->
+  <section class="section" id="faqSection">
+    <div class="section__head">
+      <h2><span class="section__kicker">الأسئلة الشائعة</span>قبل أن تسأل</h2>
+    </div>
+    <div class="faq" id="faqList">
+      <details><summary>هل بيانات المخزون هنا حقيقية؟</summary><p>لا. هذه نسخة عرض تجريبية ببيانات وهمية لتوضيح التجربة. في طارئ حقيقي اتصل بالإسعاف 123 أو توجّه لأقرب مستشفى، ولا تعتمد على أي رقم في هذا العرض.</p></details>
+      <details><summary>ماذا يعني «آخر تأكيد منذ 9 دقائق»؟</summary><p>يعني أن المنشأة أكّدت رقم المخزون قبل 9 دقائق. كلما كان التأكيد أحدث، ارتفع مؤشر الثقة. التأكيد الأقدم من 3 ساعات يظهر بتحذير «اتصل قبل التحرك».</p></details>
+      <details><summary>كيف يعمل حجز الجرعة؟</summary><p>تختار المنشأة، فيُحجز لك عدد جرعة واحدة برقم مرجعي وعدّاد احتفاظ 30 دقيقة في هذا العرض، وتنقص الجرعة من المخزون المعروض. في التشغيل الحقيقي يتم الحجز باتفاق رسمي مع المنشأة.</p></details>
+      <details><summary>ماذا لو نفد المخزون في مدينتي كلها؟</summary><p>يعرض ترياق فورًا أفضل بدائل من مدن أخرى مرتبة بالثقة وزمن الوصول، مع مسار بدائل (خيار أول ثم تالٍ ثم ثالث) حتى لا تلف الأسرة على المنشآت.</p></details>
+      <details><summary>ما وضع ضعف الشبكة؟</summary><p>نسخة خفيفة توقف الحركات والزخارف وتقدّم النتائج كنص سريع، مع حفظ آخر بيانات على الجهاز لتعمل حتى لو انقطع الاتصال. فعّله من الزر أعلى الصفحة.</p></details>
+      <details><summary>ما الذي يحتاجه التشغيل الحقيقي؟</summary><p>اتفاقات مع منشآت صحية، آلية تحديث مخزون موثوقة، مراجعة طبية وقانونية، وربط رسمي أو شركاء تشغيل. هذه النسخة تثبت التجربة والمنطق فقط.</p></details>
+    </div>
+  </section>
+
+</div>
+<div class="page" data-page="bookings" hidden>
+  <section class="section" id="bookingsSection">
+<div class="page-head"><nav class="crumbs" aria-label="مسار التنقل"><a href="#/home">ترياق</a><span aria-hidden="true">‹</span><strong>حجز جرعة / حجوزاتي</strong></nav><h2><span class="section__kicker">حجز جرعة / حجوزاتي</span>جرعتك محتجزة برقم مرجعي وعدّاد واضح</h2><p>احجز من أي بطاقة منشأة متوفرة في صفحة النتائج. هنا ترى كل حجوزاتك النشطة والمنتهية والملغاة، مع الاتصال أو الإلغاء وإعادة الجرعة للمخزون المعروض.</p></div>
+    <div class="guide-grid"><article class="how-card"><h3>1 — اختر من النتائج</h3><p class="muted">افتح النتائج واختر منشأة متوفرة وحديثة التأكيد.</p><a class="btn btn--danger btn--sm" href="#/results">إلى النتائج</a></article><article class="how-card"><h3>2 — رقم مرجعي</h3><p class="muted">يصدر رقم TRQ فوريًا ويُخصم جرعة من المخزون المعروض.</p></article><article class="how-card"><h3>3 — احتفاظ 30 دقيقة</h3><p class="muted">عدّاد حي؛ عند الإلغاء أو الانتهاء تعود الجرعة للمخزون.</p></article></div>
+    <div class="panel"><h3>حجوزاتي <span class="count-pill" id="bookingsCount">0</span></h3><div id="bookingsList"></div></div>
+  </section>
+</div>
+<div class="page" data-page="saved" hidden>
+  <section class="section" id="savedSection">
+<div class="page-head"><nav class="crumbs" aria-label="مسار التنقل"><a href="#/home">ترياق</a><span aria-hidden="true">‹</span><strong>المحفوظة</strong></nav><h2><span class="section__kicker">المحفوظة</span>منشآتك القريبة — مخزونها أمامك دائمًا</h2><p>احفظ المنشآت التي تثق بها من بطاقات النتائج أو الخريطة، وراجع هنا مخزون الحالة الحالية وآخر تأكيد ووسيلة الاتصال دون بحث جديد.</p></div>
+    <div class="panel"><h3>المنشآت المحفوظة <span class="count-pill" id="savedCount">0</span></h3><div id="savedList"></div></div>
+    <div class="page-next"><a class="btn btn--primary" href="#/results">ابحث واحفظ منشأة</a><a class="btn btn--ghost" href="#/map">الخريطة الحية</a></div>
+  </section>
+</div>
+</main>
+
+<nav class="page-dock" aria-label="تنقل سريع للجوال"><a href="#/home" data-route="home">الرئيسية</a><a href="#/emergency" data-route="emergency">طوارئ</a><a href="#/results" data-route="results">النتائج</a><a href="#/map" data-route="map">الخريطة</a><a href="#/bookings" data-route="bookings">حجوزاتي</a></nav>
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div>
+      <div class="brand brand--footer">
+        <span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.2 19 5v6c0 4.9-2.9 8.5-7 10.8C7.9 19.5 5 15.9 5 11V5z" stroke="currentColor" stroke-width="1.7"/><path d="M10.7 7.2h2.6v3.5h3.5v2.6h-3.5v3.5h-2.6v-3.5H7.2v-2.6h3.5z" fill="currentColor"/></svg></span>
+        <span class="brand__text"><strong>ترياق</strong><small>رادار مخزون الطوارئ الحي</small></span>
+      </div>
+      <p class="muted">لا يقول «المفروض عندهم مصل» — يقول: المخزون المؤكد الآن كام، وآخر تأكيد كان إمتى، وأسرع مكان موثوق فين.</p>
+    </div>
+    <nav aria-label="روابط سريعة">
+      <h4>المنصة</h4>
+      <a href="#/emergency">وضع الطوارئ</a>
+      <a href="#/map">الخريطة الحية</a>
+      <a href="#/alerts">التنبيهات</a>
+      <a href="#/coverage">إحصاءات التغطية</a>
+    </nav>
+    <nav aria-label="للمؤسسات">
+      <h4>للمؤسسات</h4>
+      <a href="#/facility">لوحة المنشأة</a>
+      <a href="#/how">نموذج الربح</a>
+      <a href="#/faq">الأسئلة الشائعة</a>
+    </nav>
+    <div class="footer-emergency">
+      <h4>طارئ حقيقي؟</h4>
+      <p>اتصل بالإسعاف فورًا ولا تنتظر أي موقع.</p>
+      <a class="btn btn--danger" href="tel:123">اتصل بالإسعاف 123</a>
+    </div>
+  </div>
+  <p class="footer-legal">ترياق — نسخة عرض تجريبية ببيانات وهمية بالكامل (منشآت وأرقام ومخزون). لا تُستخدم لاتخاذ قرار طبي. التشغيل الحقيقي يتطلب اتفاقات منشآت ومراجعة طبية وقانونية.</p>
+</footer>
+
+<!-- Drawer: saved / notifications / reservations -->
+<div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="لوحة جانبية">
+  <div class="drawer__head">
+    <h3 id="drawerTitle">المحفوظة</h3>
+    <button class="icon-btn" id="drawerClose" type="button" aria-label="إغلاق">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="drawer__body" id="drawerBody"></div>
+</aside>
+
+<!-- Reservation modal -->
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="icon-btn modal__close" id="modalClose" type="button" aria-label="إغلاق">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/logic.js"></script>
+<script src="js/app.js"></script>
+<script src="js/router.js"></script>
+<script src="js/fx.js"></script>
+</body>
+</html>
