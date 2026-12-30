@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>التنبيهات — ترياق</title>
-<meta name="description" content="ترياق: رادار مخزون طوارئ حي — اعرف أين المصل أو اللقاح مؤكد المخزون الآن، ومتى كان آخر تأكيد، واحجز جرعة قبل ما تتحرك. نسخة عرض تجريبية.">
+<meta name="description" content="ترياق: رادار مخزون طوارئ حي — مخزون من إدخال المنشآت المسجلة والمعتمدة، وآخر تأكيد ظاهر بجانب كل رقم، وحجز جرعة برقم مرجعي قبل ما تتحرك. في طارئ اتصل بالإسعاف 123.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -13,10 +13,11 @@
 </head>
 <body data-initial-page="alerts">
 
-<div class="demo-bar" role="alert">
+<div class="demo-bar mode-bar" id="modeBar" role="alert">
   <span class="demo-bar__icon" aria-hidden="true">⚠</span>
-  <p><strong>نسخة عرض تجريبية:</strong> كل بيانات المخزون والمنشآت هنا للعرض فقط وليست حقيقية.
-  في طارئ حقيقي اتصل بالإسعاف <a href="tel:123" class="demo-bar__call">123</a> أو توجّه لأقرب مستشفى فورًا، ولا تعتمد على بيانات هذا العرض.</p>
+  <p id="modeBarText"><strong>جارٍ تحميل البيانات الحقيقية من الخادم…</strong>
+  في طارئ حقيقي اتصل بالإسعاف <a href="tel:123" class="demo-bar__call">123</a> أو توجّه لأقرب مستشفى فورًا، ولا تنتظر أي موقع.</p>
+  <span class="mode-bar__actions" id="modeBarActions"></span>
 </div>
 <div class="offline-bar" id="offlineBar" hidden>أنت غير متصل الآن — ترياق يعرض آخر بيانات محفوظة على جهازك. في الطوارئ اتصل بالإسعاف 123.</div>
 
@@ -87,7 +88,7 @@
   <div class="page" data-page="home">
   <section class="hero">
     <div class="hero__copy">
-      <span class="eyebrow"><span class="pulse-dot"></span> رادار مخزون حي — عرض تجريبي</span>
+      <span class="eyebrow"><span class="pulse-dot"></span> <span data-demo="رادار مخزون حي — عرض تجريبي منفصل">رادار مخزون حي — بيانات من المنشآت المعتمدة</span></span>
       <h1>المصل موجود؟<br><span class="grad-text">اعرف قبل ما تتحرك.</span></h1>
       <p class="hero__lead">في الطوارئ، المشكلة ليست أقرب مستشفى — المشكلة أن تصل وتكتشف أن المصل خلص.
       «ترياق» يرتّب المنشآت حسب <strong>المخزون المؤكد الآن</strong>، و<strong>متى كان آخر تأكيد</strong>، و<strong>زمن الوصول</strong>،
@@ -155,6 +156,10 @@
         </button>
       </div>
       <p class="urgency-note" id="urgencyNote"></p>
+      <div class="geo-row" id="geoRow">
+        <button class="btn btn--ghost btn--sm" id="geoBtn" type="button">استخدم موقعي لحساب المسافة وزمن الوصول</button>
+        <span class="muted small" id="geoStatus">اختياري — بدون موقعك لن نعرض زمن وصول وهميًا.</span>
+      </div>
     </div>
 
     <div class="page-next"><a class="btn btn--danger btn--lg" href="#/results">اعرض النتائج والبدائل ←</a><a class="btn btn--ghost" href="#/map">أو شوفها على الخريطة</a></div>
@@ -167,7 +172,7 @@
     <div class="results-toolbar" id="resultsToolbar">
       <div class="results-title">
         <h3 id="resultsTitle">النتائج</h3>
-        <span class="live-tag"><span class="pulse-dot"></span> تحديث تلقائي كل دقيقة</span>
+        <span class="live-tag"><span class="pulse-dot"></span> <span data-demo="محاكاة تحديثات تجريبية كل دقيقة">إعادة جلب من الخادم كل 60 ثانية</span></span>
       </div>
       <div class="toolbar-controls">
         <label class="check"><input type="checkbox" id="onlyInStock" checked> المتوفر فقط</label>
@@ -194,7 +199,7 @@
 </div>
 <div class="page" data-page="rabies" hidden>
   <section class="section" id="rabiesSection">
-<div class="page-head"><nav class="crumbs" aria-label="مسار التنقل"><a href="#/home">ترياق</a><span aria-hidden="true">‹</span><strong>خط جرعات السعار</strong></nav><h2><span class="section__kicker">خط جرعات السعار</span>خمس جرعات — ولا جرعة تضيع</h2><p>جدول إرشادي قياسي بأيام 0، 3، 7، 14، 28 مع تذكير محلي. الطبيب المعالج وحده يحدد الجدول النهائي حسب الحالة، وبيانات هذه النسخة تجريبية.</p></div>
+<div class="page-head"><nav class="crumbs" aria-label="مسار التنقل"><a href="#/home">ترياق</a><span aria-hidden="true">‹</span><strong>خط جرعات السعار</strong></nav><h2><span class="section__kicker">خط جرعات السعار</span>خمس جرعات — ولا جرعة تضيع</h2><p data-demo="جدول إرشادي قياسي بأيام 0، 3، 7، 14، 28 مع تذكير محلي. الطبيب المعالج وحده يحدد الجدول النهائي حسب الحالة، وبيانات هذه النسخة تجريبية.">جدول إرشادي قياسي بأيام 0، 3، 7، 14، 28 مع تذكير محلي على جهازك. الطبيب المعالج وحده يحدد الجدول النهائي حسب الحالة، ومخزون اللقاح المعروض من إدخال المنشآت المعتمدة.</p></div>
     <div class="guide-grid"><article class="how-card"><h3>قبل أول جرعة</h3><p class="muted">اغسل الجرح جيدًا بالماء والصابون وتوجه فورًا للتقييم الطبي. لا تنتظر ظهور أعراض.</p></article><article class="how-card"><h3>بين الجرعات</h3><p class="muted">احتفظ ببطاقة التطعيم، وسجّل تاريخ كل جرعة، وارجع لنفس المنشأة إن أمكن أو أخبر المنشأة الجديدة بجدولك.</p></article><article class="how-card"><h3>لو فات موعد</h3><p class="muted">تواصل مع المنشأة أو الطبيب في نفس اليوم لاستكمال الجدول بدل البدء من الصفر من تلقاء نفسك.</p></article></div>
     <div class="rabies-box" id="rabiesBox">
       <div class="rabies-box__head">
@@ -216,7 +221,7 @@
   <section class="section" id="mapSection">
     <div class="section__head">
       <h2><span class="section__kicker">الخريطة الحية</span>أين المخزون حولك؟</h2>
-      <p>خريطة مرسومة للعرض توضح منشآت المدينة المختارة وحالة مخزون الحالة الحالية. اضغط أي نقطة لعرض تفاصيل المنشأة.</p>
+      <p data-demo="خريطة مرسومة للعرض توضح منشآت المدينة المختارة وحالة مخزون الحالة الحالية. اضغط أي نقطة لعرض تفاصيل المنشأة.">نقاط المنشآت المعتمدة في المدينة المختارة وحالة مخزون الحالة الحالية كما أدخلتها المنشآت. اضغط أي نقطة لعرض التفاصيل وآخر تأكيد.</p>
     </div>
     <div class="map-layout">
       <div class="map-box" id="mapBox">
@@ -233,7 +238,7 @@
             <rect x="545" y="285" width="110" height="80" rx="10"/><rect x="355" y="285" width="140" height="80" rx="10"/>
           </g>
         </svg>
-        <span class="map-you" title="موقعك التقريبي في العرض"><i></i>أنت هنا (تقريبي)</span>
+        <span class="map-you" id="mapYou" title="موقعك التقريبي في العرض" hidden><i></i>أنت هنا (تقريبي)</span>
         <div id="mapPins"></div>
         <div class="map-legend">
           <span><i class="dot dot--ok"></i> مخزون مؤكد حديث</span>
@@ -255,7 +260,7 @@
   <section class="section" id="alertsSection">
     <div class="section__head">
       <h2><span class="section__kicker">التنبيهات</span>نقص وصلاحية وبيانات قديمة — قبل أن تصبح أزمة</h2>
-      <p>تنبيهات مولّدة تلقائيًا من بيانات الشبكة التجريبية، بجانب إشعاراتك الشخصية من الحجز والحفظ والتذكير.</p>
+      <p data-demo="تنبيهات مولّدة تلقائيًا من بيانات الشبكة التجريبية، بجانب إشعاراتك الشخصية من الحجز والحفظ والتذكير.">تنبيهات من الخادم: نقص وصلاحية وبيانات قديمة التأكيد وبلاغات المنشآت، بجانب إشعاراتك الشخصية من الحجز والحفظ والتذكير.</p>
     </div>
     <div class="alerts-layout">
       <div class="panel">
@@ -276,9 +281,10 @@
   <section class="section" id="facilityPanel">
     <div class="section__head">
       <h2><span class="section__kicker">لوحة المنشأة</span>تحديث المخزون بضغطة واحدة</h2>
-      <p>هكذا تحدّث المستشفيات والصيدليات مخزونها في التشغيل الحقيقي. جرّب هنا: أي تعديل ينعكس فورًا على النتائج والخريطة والتنبيهات والإحصاءات.</p>
+      <p data-demo="هكذا تحدّث المستشفيات والصيدليات مخزونها في التشغيل الحقيقي. جرّب هنا: أي تعديل ينعكس فورًا على النتائج والخريطة والتنبيهات والإحصاءات.">سجّل منشأتك ومسؤولها، وبعد اعتماد الإدارة تظهر للعامة. حدّث المخزون والتشغيلة وتاريخ الصلاحية، وأكّد الآن، واستقبل الحجوزات وسلّمها من هنا.</p>
     </div>
-    <div class="panel facility-panel">
+    <div id="realFacilityPanel"></div>
+    <div class="panel facility-panel" id="demoFacilityPanel" hidden>
       <div class="facility-panel__top">
         <div class="field">
           <label for="panelFacilitySelect">المنشأة (وضع تجريبي — بدون تسجيل دخول)</label>
@@ -297,7 +303,7 @@
   <section class="section" id="statsSection">
     <div class="section__head">
       <h2><span class="section__kicker">إحصاءات التغطية</span>أين الشبكة قوية؟ وأين الفجوات؟</h2>
-      <p>رؤية لحظية للجهات الصحية وشركات التوزيع: حداثة البيانات، مخزون كل حالة، والمدن ضعيفة التغطية.</p>
+      <p data-demo="رؤية لحظية للجهات الصحية وشركات التوزيع: حداثة البيانات، مخزون كل حالة، والمدن ضعيفة التغطية.">محسوبة من المنشآت المعتمدة ومخزونها المُدخل فعليًا: حداثة التأكيد، مخزون كل حالة، والمدن ضعيفة التغطية. عند صفر منشآت تظهر الأرقام صفرًا بصراحة.</p>
     </div>
     <div class="stats-cards" id="statsCards"></div>
     <div class="stats-layout">
@@ -322,7 +328,7 @@
   <section class="section" id="howSection">
     <div class="section__head">
       <h2><span class="section__kicker">كيف نرتّب؟</span>شفافية كاملة — لا صندوق أسود وقت الخطر</h2>
-      <p>كل نتيجة تشرح سبب ترتيبها. هذه هي الأوزان المستخدمة في هذا العرض التجريبي.</p>
+      <p data-demo="كل نتيجة تشرح سبب ترتيبها. هذه هي الأوزان المستخدمة في هذا العرض التجريبي.">كل نتيجة تشرح سبب ترتيبها. هذه هي الأوزان المستخدمة في ترتيب المنشآت المعتمدة، وزمن الوصول لا يُحسب إلا من موقعك الفعلي.</p>
     </div>
     <div class="how-grid">
       <article class="how-card">
@@ -361,20 +367,20 @@
       <h2><span class="section__kicker">الأسئلة الشائعة</span>قبل أن تسأل</h2>
     </div>
     <div class="faq" id="faqList">
-      <details><summary>هل بيانات المخزون هنا حقيقية؟</summary><p>لا. هذه نسخة عرض تجريبية ببيانات وهمية لتوضيح التجربة. في طارئ حقيقي اتصل بالإسعاف 123 أو توجّه لأقرب مستشفى، ولا تعتمد على أي رقم في هذا العرض.</p></details>
+      <details><summary>هل بيانات المخزون هنا حقيقية؟</summary><p data-demo="لا. هذه نسخة عرض تجريبية ببيانات وهمية لتوضيح التجربة. في طارئ حقيقي اتصل بالإسعاف 123 أو توجّه لأقرب مستشفى، ولا تعتمد على أي رقم في هذا العرض.">المخزون المعروض من إدخال المنشآت المسجلة والمعتمدة، وكل رقم مربوط بوقت آخر تأكيد من المنشأة نفسها. إن لم توجد منشآت معتمدة بعد فالنتائج فارغة بصراحة بلا أرقام وهمية. في طارئ حقيقي اتصل بالإسعاف 123 أو توجّه لأقرب مستشفى.</p></details>
       <details><summary>ماذا يعني «آخر تأكيد منذ 9 دقائق»؟</summary><p>يعني أن المنشأة أكّدت رقم المخزون قبل 9 دقائق. كلما كان التأكيد أحدث، ارتفع مؤشر الثقة. التأكيد الأقدم من 3 ساعات يظهر بتحذير «اتصل قبل التحرك».</p></details>
-      <details><summary>كيف يعمل حجز الجرعة؟</summary><p>تختار المنشأة، فيُحجز لك عدد جرعة واحدة برقم مرجعي وعدّاد احتفاظ 30 دقيقة في هذا العرض، وتنقص الجرعة من المخزون المعروض. في التشغيل الحقيقي يتم الحجز باتفاق رسمي مع المنشأة.</p></details>
+      <details><summary>كيف يعمل حجز الجرعة؟</summary><p data-demo="تختار المنشأة، فيُحجز لك عدد جرعة واحدة برقم مرجعي وعدّاد احتفاظ 30 دقيقة في هذا العرض، وتنقص الجرعة من المخزون المعروض. في التشغيل الحقيقي يتم الحجز باتفاق رسمي مع المنشأة.">تختار المنشأة وتدخل اسمك ورقم موبايل مصري، فيُحتجَز لك جرعة برقم مرجعي وعدّاد حتى وقت انتهاء الاحتفاظ الظاهر، ويمكنك الإلغاء برقمك من صفحة حجوزاتي. الحجز لا يغني عن الاتصال بالمنشأة لتأكيد الاستعداد.</p></details>
       <details><summary>ماذا لو نفد المخزون في مدينتي كلها؟</summary><p>يعرض ترياق فورًا أفضل بدائل من مدن أخرى مرتبة بالثقة وزمن الوصول، مع مسار بدائل (خيار أول ثم تالٍ ثم ثالث) حتى لا تلف الأسرة على المنشآت.</p></details>
       <details><summary>ما وضع ضعف الشبكة؟</summary><p>نسخة خفيفة توقف الحركات والزخارف وتقدّم النتائج كنص سريع، مع حفظ آخر بيانات على الجهاز لتعمل حتى لو انقطع الاتصال. فعّله من الزر أعلى الصفحة.</p></details>
-      <details><summary>ما الذي يحتاجه التشغيل الحقيقي؟</summary><p>اتفاقات مع منشآت صحية، آلية تحديث مخزون موثوقة، مراجعة طبية وقانونية، وربط رسمي أو شركاء تشغيل. هذه النسخة تثبت التجربة والمنطق فقط.</p></details>
+      <details><summary>كيف تنضم منشأة للشبكة؟</summary><p data-demo="اتفاقات مع منشآت صحية، آلية تحديث مخزون موثوقة، مراجعة طبية وقانونية، وربط رسمي أو شركاء تشغيل. هذه النسخة تثبت التجربة والمنطق فقط.">من صفحة لوحة المنشأة: سجّل المنشأة ومسؤولها، وبعد اعتماد الإدارة تظهر للعامة وتبدأ تحديث مخزونها واستقبال الحجوزات. قبل الاعتماد تبقى المنشأة مخفية عن النتائج العامة.</p></details>
     </div>
   </section>
 
 </div>
 <div class="page" data-page="bookings" hidden>
   <section class="section" id="bookingsSection">
-<div class="page-head"><nav class="crumbs" aria-label="مسار التنقل"><a href="#/home">ترياق</a><span aria-hidden="true">‹</span><strong>حجز جرعة / حجوزاتي</strong></nav><h2><span class="section__kicker">حجز جرعة / حجوزاتي</span>جرعتك محتجزة برقم مرجعي وعدّاد واضح</h2><p>احجز من أي بطاقة منشأة متوفرة في صفحة النتائج. هنا ترى كل حجوزاتك النشطة والمنتهية والملغاة، مع الاتصال أو الإلغاء وإعادة الجرعة للمخزون المعروض.</p></div>
-    <div class="guide-grid"><article class="how-card"><h3>1 — اختر من النتائج</h3><p class="muted">افتح النتائج واختر منشأة متوفرة وحديثة التأكيد.</p><a class="btn btn--danger btn--sm" href="#/results">إلى النتائج</a></article><article class="how-card"><h3>2 — رقم مرجعي</h3><p class="muted">يصدر رقم TRQ فوريًا ويُخصم جرعة من المخزون المعروض.</p></article><article class="how-card"><h3>3 — احتفاظ 30 دقيقة</h3><p class="muted">عدّاد حي؛ عند الإلغاء أو الانتهاء تعود الجرعة للمخزون.</p></article></div>
+<div class="page-head"><nav class="crumbs" aria-label="مسار التنقل"><a href="#/home">ترياق</a><span aria-hidden="true">‹</span><strong>حجز جرعة / حجوزاتي</strong></nav><h2><span class="section__kicker">حجز جرعة / حجوزاتي</span>جرعتك محتجزة برقم مرجعي وعدّاد واضح</h2><p data-demo="احجز من أي بطاقة منشأة متوفرة في صفحة النتائج. هنا ترى كل حجوزاتك النشطة والمنتهية والملغاة، مع الاتصال أو الإلغاء وإعادة الجرعة للمخزون المعروض.">احجز من أي بطاقة منشأة معتمدة متوفرة في صفحة النتائج برقم موبايل مصري. هنا ترى حجوزاتك المحفوظة على هذا الجهاز وحالتها من الخادم، مع العدّاد والإلغاء برقمك.</p></div>
+    <div class="guide-grid"><article class="how-card"><h3>1 — اختر من النتائج</h3><p class="muted">افتح النتائج واختر منشأة متوفرة وحديثة التأكيد.</p><a class="btn btn--danger btn--sm" href="#/results">إلى النتائج</a></article><article class="how-card"><h3>2 — رقم مرجعي</h3><p class="muted" data-demo="يصدر رقم TRQ فوريًا ويُخصم جرعة من المخزون المعروض.">يصدر رقم مرجعي من الخادم فور تأكيد الحجز، وتُحتجَز الجرعة باسمك ورقمك.</p></article><article class="how-card"><h3>3 — عدّاد الاحتفاظ</h3><p class="muted" data-demo="عدّاد حي؛ عند الإلغاء أو الانتهاء تعود الجرعة للمخزون.">عدّاد حي حتى وقت انتهاء الاحتفاظ الذي يحدده الخادم؛ ألغِ برقمك إن تغيّرت خطتك.</p></article></div>
     <div class="panel"><h3>حجوزاتي <span class="count-pill" id="bookingsCount">0</span></h3><div id="bookingsList"></div></div>
   </section>
 </div>
@@ -416,7 +422,7 @@
       <a class="btn btn--danger" href="tel:123">اتصل بالإسعاف 123</a>
     </div>
   </div>
-  <p class="footer-legal">ترياق — نسخة عرض تجريبية ببيانات وهمية بالكامل (منشآت وأرقام ومخزون). لا تُستخدم لاتخاذ قرار طبي. التشغيل الحقيقي يتطلب اتفاقات منشآت ومراجعة طبية وقانونية.</p>
+  <p class="footer-legal" data-demo="ترياق — نسخة عرض تجريبية ببيانات وهمية بالكامل (منشآت وأرقام ومخزون). لا تُستخدم لاتخاذ قرار طبي. التشغيل الحقيقي يتطلب اتفاقات منشآت ومراجعة طبية وقانونية.">ترياق — المخزون من إدخال المنشآت المسجلة والمعتمدة وآخر تأكيد ظاهر بجانب كل رقم. لا يغني عن الاتصال بالمنشأة أو الإسعاف 123 في طارئ حقيقي، والقرار الطبي للطبيب المعالج.</p>
 </footer>
 
 <!-- Drawer: saved / notifications / reservations -->

@@ -1,0 +1,1 @@
+{"dependencies":{"pg":"^8.13.0"},"description":"ترياق — رادار مخزون طوارئ حي (نظام حقيقي: Node + PostgreSQL)","engines":{"node":">=18"},"main":"server/index.js","name":"tiryaq","private":true,"scripts":{"start":"node server/index.js","test":"node --test tests/logic.test.mjs tests/api.test.mjs"},"type":"commonjs","version":"2.0.0"}
